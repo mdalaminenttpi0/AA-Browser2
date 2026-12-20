@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dark arctic shield core -->
+    <path
+        android:fillColor="#E60F172A"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z" />
+
+    <!-- Ice crystal shield frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z"
+        android:strokeColor="#BAE6FD"
+        android:strokeLineJoin="miter"
+        android:strokeWidth="4.4" />
+
+    <!-- White A -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,32 L66,65 L61,67 L54,44 L42,67 L38,64 Z" />
+
+    <!-- Separation halo + forward arrow -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M37,66 Q48,48 64,52 L64,46 L77,56 L64,65 L64.5,59 Q50,55 41,69 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,65 Q49,50 66,54 L66,48.5 L75,56 L65.5,63.5 L66,58.5 Q50,54 42,67.5 Z" />
+
+    <!-- Crisp snowflakes around shield -->
+    <path android:fillColor="#FFFFFF" android:pathData="M30,27 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+    <path android:fillColor="#E0F2FE" android:pathData="M78,26 m-2.8,0 a2.8,2.8 0 1,0 5.6,0 a2.8,2.8 0 1,0 -5.6,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M24,57 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M84,56 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <path android:fillColor="#BAE6FD" android:pathData="M34,82 m-2.3,0 a2.3,2.3 0 1,0 4.6,0 a2.3,2.3 0 1,0 -4.6,0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M74,81 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
+    <!-- Top snowflake star -->
+    <path
+        android:pathData="M54,15 L54,23 M50,19 L58,19 M51,16 L57,22 M57,16 L51,22"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.0" />
+</vector>

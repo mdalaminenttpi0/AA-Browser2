@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dark navy shield base for high contrast -->
+    <path
+        android:fillColor="#D90F172A"
+        android:pathData="M54,24 L77,33 C77,56 70,73 54,84 C38,73 31,56 31,33 Z" />
+
+    <!-- Cyan shield frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,24 L77,33 C77,56 70,73 54,84 C38,73 31,56 31,33 Z"
+        android:strokeColor="#22E5FF"
+        android:strokeLineJoin="miter"
+        android:strokeWidth="5" />
+
+    <!-- Bold white A silhouette -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,29 L69,68 L63,70 L54,44 L40,70 L35,67 Z" />
+
+    <!-- Navy separation halo behind sweeping arrow -->
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M34,69 Q47,47 67,52 L67,45 L82,56 L66,68 L67,61 Q50,56 39,73 Z" />
+
+    <!-- Sweeping white forward arrow -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,68 Q48,49 69,54 L69,48 L79,56 L68,65 L68.5,59 Q50,54 40,71 Z" />
+</vector>

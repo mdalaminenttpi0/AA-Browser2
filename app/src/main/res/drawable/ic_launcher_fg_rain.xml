@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Background rain streaks -->
+    <path
+        android:pathData="M34,18 L27,32 M54,14 L47,28 M76,18 L69,32 M25,44 L19,56 M86,42 L80,55"
+        android:strokeColor="#997DD3FC"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+
+    <!-- Water ripple beneath shield -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,83 C36,88 72,88 80,83"
+        android:strokeColor="#AA38BDF8"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+
+    <!-- Dark navy shield core -->
+    <path
+        android:fillColor="#E6082032"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z" />
+
+    <!-- Cyan water-glow shield frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z"
+        android:strokeColor="#38BDF8"
+        android:strokeLineJoin="miter"
+        android:strokeWidth="4.4" />
+
+    <!-- White A -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,32 L66,65 L61,67 L54,44 L42,67 L38,64 Z" />
+
+    <!-- Separation halo + forward arrow -->
+    <path
+        android:fillColor="#082032"
+        android:pathData="M37,66 Q48,48 64,52 L64,46 L77,56 L64,65 L64.5,59 Q50,55 41,69 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,65 Q49,50 66,54 L66,48.5 L75,56 L65.5,63.5 L66,58.5 Q50,54 42,67.5 Z" />
+
+    <!-- Foreground crisp raindrops -->
+    <path
+        android:pathData="M29,63 L23,75 M83,61 L77,73 M46,19 L42,27"
+        android:strokeColor="#E0F2FE"
+        android:strokeLineCap="round"
+        android:strokeWidth="3.0" />
+</vector>

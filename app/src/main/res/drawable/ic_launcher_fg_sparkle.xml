@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dark cosmic shield core -->
+    <path
+        android:fillColor="#E6130926"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z" />
+
+    <!-- Golden violet shield frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z"
+        android:strokeColor="#FDE047"
+        android:strokeLineJoin="miter"
+        android:strokeWidth="4.4" />
+
+    <!-- White A -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,32 L66,65 L61,67 L54,44 L42,67 L38,64 Z" />
+
+    <!-- Separation halo + forward arrow -->
+    <path
+        android:fillColor="#130926"
+        android:pathData="M37,66 Q48,48 64,52 L64,46 L77,56 L64,65 L64.5,59 Q50,55 41,69 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,65 Q49,50 66,54 L66,48.5 L75,56 L65.5,63.5 L66,58.5 Q50,54 42,67.5 Z" />
+
+    <!-- 4-point twinkling starlight sparkles -->
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M29,22 Q29,28 35,28 Q29,28 29,34 Q29,28 23,28 Q29,28 29,22 Z" />
+    <path
+        android:fillColor="#FDE047"
+        android:pathData="M80,23 Q80,29 86,29 Q80,29 80,35 Q80,29 74,29 Q80,29 80,23 Z" />
+    <path
+        android:fillColor="#E9D5FF"
+        android:pathData="M25,65 Q25,70 30,70 Q25,70 25,75 Q25,70 20,70 Q25,70 25,65 Z" />
+    <path
+        android:fillColor="#FEF08A"
+        android:pathData="M81,69 Q81,74 86,74 Q81,74 81,79 Q81,74 76,74 Q81,74 81,69 Z" />
+</vector>

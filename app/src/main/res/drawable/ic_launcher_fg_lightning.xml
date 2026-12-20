@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dark midnight storm shield core -->
+    <path
+        android:fillColor="#E6090D1F"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z" />
+
+    <!-- Electric neon blue shield frame -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M54,27 L74,35 C74,55 68,70 54,80 C40,70 34,55 34,35 Z"
+        android:strokeColor="#60A5FA"
+        android:strokeLineJoin="miter"
+        android:strokeWidth="4.4" />
+
+    <!-- White A -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,32 L66,65 L61,67 L54,44 L42,67 L38,64 Z" />
+
+    <!-- Separation halo + forward arrow -->
+    <path
+        android:fillColor="#090D1F"
+        android:pathData="M37,66 Q48,48 64,52 L64,46 L77,56 L64,65 L64.5,59 Q50,55 41,69 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M39,65 Q49,50 66,54 L66,48.5 L75,56 L65.5,63.5 L66,58.5 Q50,54 42,67.5 Z" />
+
+    <!-- Flashing electric lightning bolts -->
+    <path
+        android:pathData="M31,19 L23,36 L30,37 L22,52"
+        android:strokeColor="#93C5FD"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.2" />
+    <path
+        android:pathData="M81,22 L73,37 L80,39 L72,54"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="3.0" />
+    <path
+        android:pathData="M80,68 L74,79 L79,80 L73,90"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="2.6" />
+</vector>

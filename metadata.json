@@ -1,0 +1,6 @@
+{
+  "name": "AA browse",
+  "description": "A fast, privacy-first mobile web browser with multi-tab management, a built-in ad and tracker blocker, a download manager, and adaptive dark mode.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
