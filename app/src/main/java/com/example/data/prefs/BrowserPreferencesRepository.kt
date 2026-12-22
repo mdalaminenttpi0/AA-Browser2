@@ -16,9 +16,11 @@ import com.example.audio.AudioEffectConfig
 import com.example.audio.BUILT_IN_EQ_PRESETS
 import com.example.audio.DEFAULT_SPEAKER_MASK
 import com.example.audio.EqBandCount
+import com.example.audio.EqDspEngine
 import com.example.audio.ReverbRoom
 import com.example.audio.clampEffectUnit
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.browserDataStore: DataStore<Preferences> by preferencesDataStore(name = "aa_browse_prefs")
@@ -119,22 +121,26 @@ data class BrowserSettings(
     val singleLineToolbar: Boolean = true,
     val showNavBack: Boolean = true,
     val showNavForward: Boolean = true,
-    val showNavHome: Boolean = true,
+    val showNavHome: Boolean = false,
     val showNavDownload: Boolean = true,
     val searchEngine: SearchEngine = SearchEngine.DUCKDUCKGO,
     val adBlockEnabled: Boolean = true,
     val cosmeticFilterEnabled: Boolean = true,
     val javaScriptEnabled: Boolean = true,
     val forceDarkWebContent: Boolean = true,
-    val desktopModeDefault: Boolean = true,
+    val desktopModeDefault: Boolean = false,
     val backgroundPlayEnabled: Boolean = false,
     val forceContextMenuEnabled: Boolean = false,
     val captureMediaEnabled: Boolean = true,
-    val dnsProvider: DnsProvider = DnsProvider.CLOUDFLARE,
+    val dnsProvider: DnsProvider = DnsProvider.SYSTEM,
     val customDnsUrl: String = "",
     val totalAdsBlocked: Long = 0L,
     val allowlistedHosts: Set<String> = emptySet(),
     val speedDialSeeded: Boolean = false,
+    val safeBrowsingEnabled: Boolean = true,
+    val httpsFirstEnabled: Boolean = true,
+    val strictMixedContent: Boolean = false,
+    val blockThirdPartyCookies: Boolean = false,
     val audioEffectConfig: AudioEffectConfig = AudioEffectConfig(enabled = true)
 )
 
@@ -177,6 +183,11 @@ class BrowserPreferencesRepository(private val context: Context) {
         val TOTAL_ADS_BLOCKED = longPreferencesKey("total_ads_blocked")
         val ALLOWLISTED_HOSTS = stringSetPreferencesKey("allowlisted_hosts")
         val SPEED_DIAL_SEEDED = booleanPreferencesKey("speed_dial_seeded")
+        val SPEED_DIAL_ACCOUNT_WEATHER_SEEDED = booleanPreferencesKey("speed_dial_account_weather_seeded")
+        val SAFE_BROWSING_ENABLED = booleanPreferencesKey("safe_browsing_enabled")
+        val HTTPS_FIRST_ENABLED = booleanPreferencesKey("https_first_enabled")
+        val STRICT_MIXED_CONTENT = booleanPreferencesKey("strict_mixed_content")
+        val BLOCK_THIRD_PARTY_COOKIES = booleanPreferencesKey("block_third_party_cookies")
         val EQ_ENABLED = booleanPreferencesKey("eq_enabled")
         val EQ_BAND_COUNT = intPreferencesKey("eq_band_count")
         val EQ_PRESET_ID = stringPreferencesKey("eq_preset_id")
@@ -187,6 +198,8 @@ class BrowserPreferencesRepository(private val context: Context) {
         val EQ_REVERB_ROOM = stringPreferencesKey("eq_reverb_room")
         val EQ_SPEAKER_MASK = intPreferencesKey("eq_speaker_mask")
         val EQ_CUSTOM_PRESETS = stringPreferencesKey("eq_custom_presets")
+        val EQ_DSP_ENGINE = stringPreferencesKey("eq_dsp_engine")
+        val EQ_CLARITY_MIGRATED_V2 = booleanPreferencesKey("eq_clarity_migrated_v2")
     }
 
     val settingsFlow: Flow<BrowserSettings> = context.browserDataStore.data.map { prefs ->
@@ -207,7 +220,7 @@ class BrowserPreferencesRepository(private val context: Context) {
         val engine = prefs[Keys.SEARCH_ENGINE]?.let { runCatching { SearchEngine.valueOf(it) }.getOrNull() }
             ?: SearchEngine.DUCKDUCKGO
         val dns = prefs[Keys.DNS_PROVIDER]?.let { runCatching { DnsProvider.valueOf(it) }.getOrNull() }
-            ?: DnsProvider.CLOUDFLARE
+            ?: DnsProvider.SYSTEM
 
         BrowserSettings(
             themeMode = theme,
@@ -230,14 +243,14 @@ class BrowserPreferencesRepository(private val context: Context) {
             singleLineToolbar = prefs[Keys.SINGLE_LINE_TOOLBAR] ?: true,
             showNavBack = prefs[Keys.SHOW_NAV_BACK] ?: true,
             showNavForward = prefs[Keys.SHOW_NAV_FORWARD] ?: true,
-            showNavHome = prefs[Keys.SHOW_NAV_HOME] ?: true,
+            showNavHome = false,
             showNavDownload = prefs[Keys.SHOW_NAV_DOWNLOAD] ?: true,
             searchEngine = engine,
             adBlockEnabled = prefs[Keys.AD_BLOCK_ENABLED] ?: true,
             cosmeticFilterEnabled = prefs[Keys.COSMETIC_FILTER_ENABLED] ?: true,
             javaScriptEnabled = prefs[Keys.JAVASCRIPT_ENABLED] ?: true,
             forceDarkWebContent = prefs[Keys.FORCE_DARK_WEB] ?: true,
-            desktopModeDefault = prefs[Keys.DESKTOP_MODE_DEFAULT] ?: true,
+            desktopModeDefault = prefs[Keys.DESKTOP_MODE_DEFAULT] ?: false,
             backgroundPlayEnabled = prefs[Keys.BACKGROUND_PLAY] ?: false,
             forceContextMenuEnabled = prefs[Keys.FORCE_CONTEXT_MENU] ?: false,
             captureMediaEnabled = prefs[Keys.CAPTURE_MEDIA] ?: true,
@@ -246,6 +259,10 @@ class BrowserPreferencesRepository(private val context: Context) {
             totalAdsBlocked = prefs[Keys.TOTAL_ADS_BLOCKED] ?: 0L,
             allowlistedHosts = prefs[Keys.ALLOWLISTED_HOSTS] ?: emptySet(),
             speedDialSeeded = prefs[Keys.SPEED_DIAL_SEEDED] ?: false,
+            safeBrowsingEnabled = prefs[Keys.SAFE_BROWSING_ENABLED] ?: true,
+            httpsFirstEnabled = prefs[Keys.HTTPS_FIRST_ENABLED] ?: true,
+            strictMixedContent = prefs[Keys.STRICT_MIXED_CONTENT] ?: false,
+            blockThirdPartyCookies = prefs[Keys.BLOCK_THIRD_PARTY_COOKIES] ?: false,
             audioEffectConfig = readAudioEffectConfig(prefs)
         )
     }
@@ -257,21 +274,57 @@ class BrowserPreferencesRepository(private val context: Context) {
         val presetId = prefs[Keys.EQ_PRESET_ID] ?: defaultPreset.id
         val bands20 = prefs[Keys.EQ_BANDS_20_CSV]?.let { AudioDspMath.decodeBandsCsv(it) }
             ?: defaultPreset.bands20Db
-        val reverb = prefs[Keys.EQ_REVERB_ROOM]?.let {
+        val rawReverb = prefs[Keys.EQ_REVERB_ROOM]?.let {
             runCatching { ReverbRoom.valueOf(it) }.getOrNull()
         } ?: defaultPreset.reverbRoom
+        val needsLegacyCinemaClarityFix = prefs[Keys.EQ_CLARITY_MIGRATED_V2] != true &&
+            presetId == "3d_cinema" &&
+            rawReverb == ReverbRoom.LARGE_ROOM
+        val reverb = if (needsLegacyCinemaClarityFix) ReverbRoom.NONE else rawReverb
+        val rawVirtualizer = clampEffectUnit(prefs[Keys.EQ_VIRTUALIZER_3D] ?: defaultPreset.virtualizer3D)
+        val rawBass = clampEffectUnit(prefs[Keys.EQ_BASS_BOOST] ?: defaultPreset.bassBoost)
+        val rawLoudness = clampEffectUnit(prefs[Keys.EQ_LOUDNESS_GAIN] ?: defaultPreset.loudnessGain)
+        val dspEngine = prefs[Keys.EQ_DSP_ENGINE]?.let {
+            runCatching { EqDspEngine.valueOf(it) }.getOrNull()
+        } ?: EqDspEngine.AUTO
         return AudioEffectConfig(
             enabled = prefs[Keys.EQ_ENABLED] ?: true,
             bandCount = bandCount,
             presetId = presetId,
             bands20Db = bands20,
-            bassBoost = clampEffectUnit(prefs[Keys.EQ_BASS_BOOST] ?: defaultPreset.bassBoost),
-            virtualizer3D = clampEffectUnit(prefs[Keys.EQ_VIRTUALIZER_3D] ?: defaultPreset.virtualizer3D),
-            loudnessGain = clampEffectUnit(prefs[Keys.EQ_LOUDNESS_GAIN] ?: defaultPreset.loudnessGain),
+            bassBoost = if (needsLegacyCinemaClarityFix && rawBass > defaultPreset.bassBoost) defaultPreset.bassBoost else rawBass,
+            virtualizer3D = if (needsLegacyCinemaClarityFix && rawVirtualizer > defaultPreset.virtualizer3D) defaultPreset.virtualizer3D else rawVirtualizer,
+            loudnessGain = if (needsLegacyCinemaClarityFix && rawLoudness > defaultPreset.loudnessGain) defaultPreset.loudnessGain else rawLoudness,
             reverbRoom = reverb,
             speakerMask = (prefs[Keys.EQ_SPEAKER_MASK] ?: DEFAULT_SPEAKER_MASK) and 0xFF,
-            customPresets = customPresets
+            customPresets = customPresets,
+            dspEngine = dspEngine
         )
+    }
+
+    suspend fun migrateLegacyAudioClarityDefaultsIfNeeded() {
+        context.browserDataStore.edit { prefs ->
+            if (prefs[Keys.EQ_CLARITY_MIGRATED_V2] == true) return@edit
+            val presetId = prefs[Keys.EQ_PRESET_ID] ?: "3d_cinema"
+            val rawReverb = prefs[Keys.EQ_REVERB_ROOM]
+            if (presetId == "3d_cinema" && rawReverb == ReverbRoom.LARGE_ROOM.name) {
+                val defaultPreset = BUILT_IN_EQ_PRESETS.first { it.id == "3d_cinema" }
+                prefs[Keys.EQ_REVERB_ROOM] = ReverbRoom.NONE.name
+                val virt = prefs[Keys.EQ_VIRTUALIZER_3D]
+                if (virt != null && virt > defaultPreset.virtualizer3D) {
+                    prefs[Keys.EQ_VIRTUALIZER_3D] = defaultPreset.virtualizer3D
+                }
+                val bass = prefs[Keys.EQ_BASS_BOOST]
+                if (bass != null && bass > defaultPreset.bassBoost) {
+                    prefs[Keys.EQ_BASS_BOOST] = defaultPreset.bassBoost
+                }
+                val loud = prefs[Keys.EQ_LOUDNESS_GAIN]
+                if (loud != null && loud > defaultPreset.loudnessGain) {
+                    prefs[Keys.EQ_LOUDNESS_GAIN] = defaultPreset.loudnessGain
+                }
+            }
+            prefs[Keys.EQ_CLARITY_MIGRATED_V2] = true
+        }
     }
 
     suspend fun setThemeMode(mode: ThemeMode) {
@@ -412,7 +465,7 @@ class BrowserPreferencesRepository(private val context: Context) {
             it[Keys.SINGLE_LINE_TOOLBAR] = true
             it[Keys.SHOW_NAV_BACK] = true
             it[Keys.SHOW_NAV_FORWARD] = true
-            it[Keys.SHOW_NAV_HOME] = true
+            it[Keys.SHOW_NAV_HOME] = false
             it[Keys.SHOW_NAV_DOWNLOAD] = true
         }
     }
@@ -460,6 +513,22 @@ class BrowserPreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setSafeBrowsingEnabled(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.SAFE_BROWSING_ENABLED] = enabled }
+    }
+
+    suspend fun setHttpsFirstEnabled(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.HTTPS_FIRST_ENABLED] = enabled }
+    }
+
+    suspend fun setStrictMixedContent(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.STRICT_MIXED_CONTENT] = enabled }
+    }
+
+    suspend fun setBlockThirdPartyCookies(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.BLOCK_THIRD_PARTY_COOKIES] = enabled }
+    }
+
     suspend fun incrementBlockedCount(delta: Long = 1L) {
         context.browserDataStore.edit { prefs ->
             val current = prefs[Keys.TOTAL_ADS_BLOCKED] ?: 0L
@@ -491,6 +560,14 @@ class BrowserPreferencesRepository(private val context: Context) {
         context.browserDataStore.edit { it[Keys.SPEED_DIAL_SEEDED] = seeded }
     }
 
+    suspend fun isAccountWeatherFoldersSeededOnce(): Boolean {
+        return context.browserDataStore.data.first()[Keys.SPEED_DIAL_ACCOUNT_WEATHER_SEEDED] == true
+    }
+
+    suspend fun markAccountWeatherFoldersSeeded() {
+        context.browserDataStore.edit { it[Keys.SPEED_DIAL_ACCOUNT_WEATHER_SEEDED] = true }
+    }
+
     suspend fun updateAudioEffectConfig(transform: (AudioEffectConfig) -> AudioEffectConfig) {
         context.browserDataStore.edit { prefs ->
             val current = readAudioEffectConfig(prefs)
@@ -505,6 +582,8 @@ class BrowserPreferencesRepository(private val context: Context) {
             prefs[Keys.EQ_REVERB_ROOM] = next.reverbRoom.name
             prefs[Keys.EQ_SPEAKER_MASK] = next.speakerMask and 0xFF
             prefs[Keys.EQ_CUSTOM_PRESETS] = AudioDspMath.encodeUserPresets(next.customPresets)
+            prefs[Keys.EQ_DSP_ENGINE] = next.dspEngine.name
+            prefs[Keys.EQ_CLARITY_MIGRATED_V2] = true
         }
     }
 
@@ -543,6 +622,10 @@ class BrowserPreferencesRepository(private val context: Context) {
             it[Keys.DNS_PROVIDER] = imported.dnsProvider.name
             it[Keys.CUSTOM_DNS_URL] = imported.customDnsUrl.trim()
             it[Keys.ALLOWLISTED_HOSTS] = imported.allowlistedHosts
+            it[Keys.SAFE_BROWSING_ENABLED] = imported.safeBrowsingEnabled
+            it[Keys.HTTPS_FIRST_ENABLED] = imported.httpsFirstEnabled
+            it[Keys.STRICT_MIXED_CONTENT] = imported.strictMixedContent
+            it[Keys.BLOCK_THIRD_PARTY_COOKIES] = imported.blockThirdPartyCookies
             val eq = imported.audioEffectConfig
             it[Keys.EQ_ENABLED] = eq.enabled
             it[Keys.EQ_BAND_COUNT] = eq.bandCount.count
@@ -554,6 +637,8 @@ class BrowserPreferencesRepository(private val context: Context) {
             it[Keys.EQ_REVERB_ROOM] = eq.reverbRoom.name
             it[Keys.EQ_SPEAKER_MASK] = eq.speakerMask and 0xFF
             it[Keys.EQ_CUSTOM_PRESETS] = AudioDspMath.encodeUserPresets(eq.customPresets)
+            it[Keys.EQ_DSP_ENGINE] = eq.dspEngine.name
+            it[Keys.EQ_CLARITY_MIGRATED_V2] = true
         }
     }
 }
